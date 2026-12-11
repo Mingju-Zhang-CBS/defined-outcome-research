@@ -1,23 +1,14 @@
+![Defined-Outcome Research](assets/header.svg)
+
 # Defined-Outcome Research
 
-**How do a buffer, an upside cap and the entry date determine an investor's return?**
+**How do a buffer, an upside cap and a purchase date combine into an investor's actual payoff?**
 
-This study starts with dated BJAN and FJAN issuer terms, then prices hypothetical European-claim packages. In one worked case, a buyer entering six months into a 9% gross-buffer period has a model loss of 10.17% if the reference finishes at its original level.
+I rebuilt the product logic from dated public issuer materials, then implemented a small European-claim scenario engine. The study connects contractual payoff, option cost, remaining time, fees and a funded investor account. It provides three explicitly different evidence channels: **issuer terms**, **model marks** and **market observations**.
 
-**Evidence.** Issuer terms are factual inputs. Entry marks, investor returns and funded packages are model scenarios under stated assumptions.
+[![Tests](https://github.com/Mingju-Zhang-CBS/defined-outcome-research/actions/workflows/tests.yml/badge.svg)](https://github.com/Mingju-Zhang-CBS/defined-outcome-research/actions/workflows/tests.yml)
 
-[Scenario results](reports/demo/REPORT.md) · [Worked example](docs/WALKTHROUGH.md) · [Methods](docs/METHODS.md) · [Reproduce](#reproduce-in-python-312) · [Research directory](https://github.com/Mingju-Zhang-CBS/Quant)
-
-## What the research finds
-
-![Entry-time effects under declared assumptions](reports/demo/entry_time.png)
-
-- **Entry timing changes the investor's payoff.** At six months elapsed, reference 120 and 20% volatility, the model entry cost is 110.8800. The remaining-period fee leaves a maximum terminal return of 4.62%. The return is −10.17% if the reference ends at its original 100.
-- **Payoff and funding cost are separate.** The BJAN-shaped strip costs 99.8978 under the base model, rather than an assumed 100. A protective put costs 106.4580. Returns divide by the cost actually modeled.
-- **Fee definitions matter.** The issuer-published gross/net cap is 16.46%/15.67%. A distinct proportional-unit fee illustration on a hypothetical 100 entry gives 15.54%; this is not an ETF NAV forecast or a correction to the issuer.
-- **Small budgets can be infeasible.** A multiplier-100 package costs $10,003.77 after the declared 10-bp entry half-spread and $4 commission. Both $5,000 and $10,000 budgets buy zero packages; residual cash remains in the account.
-
-All 36 predeclared entry states, nine fee/friction cases, nine model budget-cap cases and five figures remain visible in the [full report](reports/demo/REPORT.md). The grid includes counterfactual stress states, not a historical price path.
+[Results](reports/demo/REPORT.md) · [Worked example](docs/WALKTHROUGH.md) · [Methods](docs/METHODS.md) · [Sources](docs/PROVENANCE.md) · [Research directory](https://github.com/Mingju-Zhang-CBS/Quant)
 
 ## Start with the distinction
 
@@ -28,6 +19,27 @@ All 36 predeclared entry states, nine fee/friction cases, nine model budget-cap 
 | Actual NAV / bid-ask | What was observed for a real ETF share at a particular time? | Separate validated input channel; **zero observations bundled, no NAV reconciliation** |
 
 The default run is fully offline. Real issuer facts identify the case; simulated inputs produce all valuation and return scenarios. No product return backtest, trade fill or real-world performance is claimed.
+
+## What the research finds
+
+![Entry-time effects under declared assumptions](reports/demo/entry_time.png)
+
+- **An original 9% buffer does not define a later buyer's loss.** At six months elapsed, reference 120 and 20% volatility, model entry cost is 110.8800. After the declared remaining-period fee, maximum terminal return is 4.62%; return if the reference ends at its original 100 is -10.17%.
+- **Payoff and funding cost are separate.** The BJAN-shaped strip costs 99.8978 under the base model, rather than an assumed 100. A protective put costs 106.4580. Returns divide by the cost actually modeled.
+- **Fee definitions matter.** The issuer-published gross/net cap is 16.46%/15.67%. A distinct proportional-unit fee illustration on a hypothetical 100 entry gives 15.54%; this is not an ETF NAV forecast or a correction to the issuer.
+- **Small budgets can be infeasible.** A multiplier-100 package costs $10,003.77 after the declared 10-bp entry half-spread and $4 commission. Both $5,000 and $10,000 budgets buy zero packages; residual cash remains in the account.
+
+All 36 predeclared entry states, nine fee/friction cases, nine model budget-cap cases and five figures remain visible in the [full report](reports/demo/REPORT.md). The grid includes counterfactual stress states, not a historical price path.
+
+## Research design and implementation
+
+![From public terms to an auditable decision](assets/workflow.svg)
+
+The primary case uses BJAN's January-December 2026 period, a 9% gross buffer and 16.46% gross cap. FJAN supplies a separately dated terms cross-check. Sources are the [BJAN prospectus](https://www.innovatoretfs.com/pdf/bjan_summary_prospectus.pdf), [BJAN factsheet](https://www.innovatoretfs.com/pdf/bjan_factsheet.pdf) and [FJAN issuer page](https://www.ftportfolios.com/Retail/Etf/EtfSummary.aspx?Ticker=FJAN), frozen as factual extracts with dates and hashes. Source documents and market feeds are not redistributed.
+
+The study implements signed price-claim/option legs, boundary-safe analytical values, entry-adjusted terminal returns, a model budget-balanced cap solver, fee/friction sensitivity and integer package settlement. A separate CSV validator rejects ambiguous quote units, missing time zones, future observations and crossed bid/ask. It never treats a displayed midpoint as a proven fill.
+
+**Skills demonstrated:** mathematical finance and numerical validation; product-term interpretation; scenario design; funded portfolio accounting; data provenance; communicating the difference between a model and an investment decision.
 
 ## Reproduce in Python 3.12
 
@@ -46,16 +58,6 @@ Use a new output folder for each run; existing results are not overwritten. No A
 
 Tests cover independent risk-neutral integration, put-call parity, strike boundaries, fee compounding, funded costs, integer cash conservation and quote failures. CI executes the tests, complete study and worked example. [protocol.json](protocol.json) fixes inputs; [manifest.json](reports/demo/manifest.json) binds results to source, data and environment hashes. Runtime and Python allocation peaks are local measurements, not trading-system benchmarks.
 
-## Research design and implementation
-
-![From public terms to an auditable decision](assets/workflow.svg)
-
-The primary case uses BJAN's January-December 2026 period, a 9% gross buffer and 16.46% gross cap. FJAN supplies a separately dated terms cross-check. Sources are the [BJAN prospectus](https://www.innovatoretfs.com/pdf/bjan_summary_prospectus.pdf), [BJAN factsheet](https://www.innovatoretfs.com/pdf/bjan_factsheet.pdf) and [FJAN issuer page](https://www.ftportfolios.com/Retail/Etf/EtfSummary.aspx?Ticker=FJAN), frozen as factual extracts with dates and hashes. Source documents and market feeds are not redistributed.
-
-The study implements signed price-claim/option legs, boundary-safe analytical values, entry-adjusted terminal returns, a model budget-balanced cap solver, fee/friction sensitivity and integer package settlement. A separate CSV validator rejects ambiguous quote units, missing time zones, future observations and crossed bid/ask. It never treats a displayed midpoint as a proven fill.
-
-**Skills demonstrated:** mathematical finance and numerical validation; product-term interpretation; scenario design; funded portfolio accounting; data provenance; communicating the difference between a model and an investment decision.
-
 ## Read further
 
 - [Methods](docs/METHODS.md): formulas, dividends, fee conventions, budget and quote boundaries.
@@ -70,5 +72,3 @@ All model rates, volatilities, dividends and spread assumptions are illustrative
 This independent implementation by Mingju Zhang was developed with AI assistance. Standard public pricing methods and third-party libraries retain attribution. Employer workbooks, client scenarios, restricted data and prior internship figures are excluded. Newly authored code and figures are MIT-licensed; issuer materials and trademarks retain their own rights.
 
 [Derivatives Pricing Lab](https://github.com/Mingju-Zhang-CBS/derivatives-pricing-lab) · [Systematic Strategy Lab](https://github.com/Mingju-Zhang-CBS/systematic-strategy-lab) · [Profile](https://github.com/Mingju-Zhang-CBS)
-
-[Tests and offline demo runs](https://github.com/Mingju-Zhang-CBS/defined-outcome-research/actions/workflows/tests.yml)
